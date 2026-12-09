@@ -155,6 +155,16 @@ struct ProvidersSettings: View {
 
     var body: some View {
         Form {
+            Section("Provider Order") {
+                ForEach(model.preferences.order) { provider in
+                    HStack {
+                        ProviderIcon(provider: provider)
+                        Text(provider.name)
+                        Spacer()
+                        ProviderMoveButtons(provider: provider, model: model)
+                    }
+                }
+            }
             ForEach(model.preferences.order) { provider in
                 ProviderSettingsSection(provider: provider, model: model)
             }
@@ -205,8 +215,6 @@ struct ProviderSettingsSection: View {
             HStack {
                 ProviderIcon(provider: provider)
                 Text(provider.name)
-                Spacer()
-                ProviderMoveButtons(provider: provider, model: model, visibleOnly: false)
             }
         }
     }
@@ -222,19 +230,18 @@ struct ProviderSettingsSection: View {
     }
 }
 
-struct ProviderMoveButtons: View {
+private struct ProviderMoveButtons: View {
     let provider: Provider
     @ObservedObject var model: Monitor
-    let visibleOnly: Bool
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { model.move(provider, by: -1, visibleOnly: visibleOnly) } label: { Image(systemName: "arrow.up") }
+            Button { model.move(provider, by: -1) } label: { Image(systemName: "arrow.up") }
                 .accessibilityLabel("Move \(provider.name) up")
-                .disabled(!model.canMove(provider, by: -1, visibleOnly: visibleOnly))
-            Button { model.move(provider, by: 1, visibleOnly: visibleOnly) } label: { Image(systemName: "arrow.down") }
+                .disabled(!model.canMove(provider, by: -1))
+            Button { model.move(provider, by: 1) } label: { Image(systemName: "arrow.down") }
                 .accessibilityLabel("Move \(provider.name) down")
-                .disabled(!model.canMove(provider, by: 1, visibleOnly: visibleOnly))
+                .disabled(!model.canMove(provider, by: 1))
         }
         .buttonStyle(.borderless)
     }

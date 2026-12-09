@@ -1,6 +1,6 @@
 # RemAInder
 
-Native macOS 14+ menu bar utility by Vriksh Apps. Displays subscription quota from existing Antigravity CLI, Codex CLI, and Claude Code sign-ins. Open the menu bar item to inspect quota windows, reset countdowns in days, hours, and minutes, and provider diagnostics. Use **Reorder** in the dropdown to move enabled providers. The saved order also applies to the menu bar. The gear opens Settings, including the About tab.
+Native macOS 14+ menu bar utility by Vriksh Apps. Displays subscription quota from existing Antigravity CLI, Codex CLI, and Claude Code sign-ins. Open the menu bar item to inspect quota windows, reset countdowns in days, hours, and minutes, and provider diagnostics. Use the arrows in **Settings → Providers → Provider Order** to arrange providers in the dropdown and menu bar. The gear opens Settings, including the About tab.
 
 ## Build and run
 

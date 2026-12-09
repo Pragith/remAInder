@@ -166,21 +166,12 @@ struct ProviderIcon: View {
 struct QuotaPopover: View {
     @ObservedObject var model: Monitor
     let openSettings: () -> Void
-    @StateObject private var interaction = PopoverInteraction()
-
-    private final class PopoverInteraction: ObservableObject {
-        @Published var reordering = false
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("RemAInder").font(.headline)
                 Spacer()
-                if model.enabled.count > 1 {
-                    Button(interaction.reordering ? "Done" : "Reorder") { interaction.reordering.toggle() }
-                        .accessibilityLabel(interaction.reordering ? "Finish reordering providers" : "Reorder providers")
-                }
                 Button(action: openSettings) { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")
                     .help("Settings")
@@ -199,7 +190,7 @@ struct QuotaPopover: View {
                 ScrollView {
                     VStack(spacing: 10) {
                         ForEach(model.enabled) { provider in
-                            ProviderCard(provider: provider, model: model, reordering: interaction.reordering)
+                            ProviderCard(provider: provider, model: model)
                         }
                     }
                 }
@@ -215,7 +206,6 @@ struct QuotaPopover: View {
 struct ProviderCard: View {
     let provider: Provider
     @ObservedObject var model: Monitor
-    let reordering: Bool
 
     var body: some View {
         let snapshot = model.live[provider]
@@ -224,17 +214,13 @@ struct ProviderCard: View {
                 ProviderIcon(provider: provider)
                 Text(provider.name).font(.subheadline.weight(.semibold))
                 Spacer()
-                if reordering {
-                    ProviderMoveButtons(provider: provider, model: model, visibleOnly: true)
-                } else {
-                    if model.refreshing.contains(provider) {
-                        ProgressView().controlSize(.small).accessibilityLabel("Refreshing \(provider.name)")
-                    }
-                    Button("Refresh") { model.refresh(provider) }
-                        .controlSize(.small)
-                        .disabled(model.refreshing.contains(provider))
-                        .accessibilityLabel("Refresh \(provider.name)")
+                if model.refreshing.contains(provider) {
+                    ProgressView().controlSize(.small).accessibilityLabel("Refreshing \(provider.name)")
                 }
+                Button("Refresh") { model.refresh(provider) }
+                    .controlSize(.small)
+                    .disabled(model.refreshing.contains(provider))
+                    .accessibilityLabel("Refresh \(provider.name)")
             }
             if let snapshot, !snapshot.windows.isEmpty {
                 ForEach(snapshot.windows) { window in

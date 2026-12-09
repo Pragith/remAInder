@@ -165,18 +165,15 @@ final class Monitor: ObservableObject {
         plan()
     }
 
-    func canMove(_ provider: Provider, by offset: Int, visibleOnly: Bool) -> Bool {
-        let order = visibleOnly ? enabled : preferences.order
-        guard let index = order.firstIndex(of: provider) else { return false }
-        return order.indices.contains(index + offset)
+    func canMove(_ provider: Provider, by offset: Int) -> Bool {
+        guard let index = preferences.order.firstIndex(of: provider) else { return false }
+        return preferences.order.indices.contains(index + offset)
     }
 
-    func move(_ provider: Provider, by offset: Int, visibleOnly: Bool) {
-        let order = visibleOnly ? enabled : preferences.order
-        guard let index = order.firstIndex(of: provider), order.indices.contains(index + offset),
-              let source = preferences.order.firstIndex(of: provider),
-              let target = preferences.order.firstIndex(of: order[index + offset]) else { return }
-        update { $0.order.swapAt(source, target) }
+    func move(_ provider: Provider, by offset: Int) {
+        guard let index = preferences.order.firstIndex(of: provider),
+              preferences.order.indices.contains(index + offset) else { return }
+        update { $0.order.swapAt(index, index + offset) }
     }
 
     func setLogin(_ enabled: Bool) {

@@ -137,17 +137,19 @@ final class RemAInderTests: XCTestCase {
     }
 
     @MainActor
-    func testPopoverReorderPreservesHiddenSlotsAndPersists() throws {
+    func testSettingsProviderOrderPersistsAndFiltersDisabledProviders() throws {
         let suite = "ca.vriksh.remainder.tests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let monitor = Monitor(mock: true, defaults: defaults)
         defer { monitor.stop() }
         monitor.update { $0[.codex].enabled = false; $0.automatic = false }
-        monitor.move(.claude, by: -1, visibleOnly: true)
+        monitor.move(.claude, by: -1)
+        XCTAssertEqual(monitor.enabled, [.antigravity, .claude])
+        monitor.move(.claude, by: -1)
         XCTAssertEqual(monitor.enabled, [.claude, .antigravity])
-        XCTAssertEqual(monitor.preferences.order, [.claude, .codex, .antigravity])
-        XCTAssertFalse(monitor.canMove(.claude, by: -1, visibleOnly: true))
+        XCTAssertEqual(monitor.preferences.order, [.claude, .antigravity, .codex])
+        XCTAssertFalse(monitor.canMove(.claude, by: -1))
         let reopened = Monitor(mock: true, defaults: defaults)
         XCTAssertEqual(reopened.enabled, [.claude, .antigravity])
         reopened.stop()
