@@ -28,7 +28,7 @@ open build/Build/Products/Debug/RemAInder.app --args --mock --show-popover
 
 You can override the detected executable for each provider. For Claude, install the app at its permanent path before adding the status line. Setup previews the command and wraps an existing user-level status line. If a project or managed policy overrides the user configuration, use **Manual Setup** and follow the active configuration. Remove the integration from Settings before relocating the app. Interactive and background Claude `/usage` refresh are unavailable pending verification of the terminal output.
 
-Settings are local. Versioned quota readings live under `~/Library/Application Support/RemAInder`. The Claude helper writes only supported quota fields and the observation time. The debug mock uses separate preferences and leaves provider sign-ins and quota files alone. The Vriksh link carries campaign parameters and the app contains no analytics SDK.
+Launch at Login opens macOS Login Items when approval is needed. Enabling a low-quota alert requests native notification access and opens Notifications settings if access was previously denied. Settings are local. Versioned quota readings live under `~/Library/Application Support/RemAInder`. The Claude helper writes only supported quota fields and the observation time. The debug mock uses separate preferences and leaves provider sign-ins and quota files alone. The Vriksh link carries campaign parameters and the app contains no analytics SDK.
 
 ## Artwork
 

@@ -1,0 +1,8 @@
+{
+  "session_id": "REDACTED",
+  "model": {"id": "redacted"},
+  "rate_limits": {
+    "five_hour": {"used_percentage": 19.4, "resets_at": 1796831400},
+    "spend_limit": {"limit_usd": 30, "used_usd": 11}
+  }
+}

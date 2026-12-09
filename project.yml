@@ -1,0 +1,54 @@
+name: RemAInder
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  RemAInder:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/RemAInder/App.swift
+      - Sources/RemAInder/CLI.swift
+      - Sources/RemAInder/ClaudeBridge.swift
+      - Sources/RemAInder/CodexClient.swift
+      - Sources/RemAInder/Monitor.swift
+      - Sources/RemAInder/Parsers.swift
+      - Sources/RemAInder/PreferencesView.swift
+      - Sources/RemAInder/Quota.swift
+      - Sources/RemAInder/Artwork.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ca.vriksh.remainder
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_IDENTITY: "-"
+  RemAInderTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/RemAInderTests
+      - path: Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: RemAInder
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: ca.vriksh.remainder.tests
+schemes:
+  RemAInder:
+    build:
+      targets:
+        RemAInder: all
+    test:
+      targets:
+        - RemAInderTests
