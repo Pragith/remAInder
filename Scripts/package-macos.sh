@@ -33,7 +33,8 @@ ln -s /Applications "$work/image/Applications"
 
 filename="remAInder-v$version-macOS.dmg"
 image="$work/$filename"
-hdiutil create -volname remAInder -srcfolder "$work/image" -format UDZO -fs HFS+ "$image"
+hdiutil makehybrid -hfs -hfs-volume-name remAInder -o "$work/filesystem.dmg" "$work/image"
+hdiutil convert "$work/filesystem.dmg" -format UDZO -o "$image"
 
 if [[ -n "$profile" ]]; then
     codesign --sign "$identity" --timestamp "$image"
