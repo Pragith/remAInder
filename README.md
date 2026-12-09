@@ -1,6 +1,6 @@
 # RemAInder
 
-Native macOS 14+ menu bar utility by Vriksh Apps. Displays subscription quota from existing Antigravity CLI, Codex CLI, and Claude Code sign-ins. Open the menu bar item to inspect quota windows, reset countdowns in days, hours, and minutes, and provider diagnostics. Use the arrows in **Settings → Providers → Provider Order** to arrange providers in the dropdown and menu bar. The gear opens Settings, including the About tab.
+Native macOS 14+ menu bar utility by Vriksh Apps. Displays subscription quota from existing Antigravity CLI, Codex CLI, and Claude Code sign-ins. Open the menu bar item to inspect quota windows, reset countdowns in days, hours, and minutes, and provider diagnostics. Use the arrows in the **Order** column under **Settings → Providers** to arrange providers in the dropdown and menu bar. The gear opens Settings, including the About tab.
 
 ## Build and run
 
@@ -24,7 +24,7 @@ open build/Build/Products/Debug/RemAInder.app --args --mock --show-popover
 | --- | --- | --- |
 | Antigravity CLI | Install `agy` 1.5.22+ and sign in with a Google account. | `agy usage --json` |
 | Codex CLI | Install `codex` and sign in to ChatGPT. | Read-only Codex App Server over stdio |
-| Claude Code | Sign in with an eligible subscription or gateway, open **Settings → Providers → Claude Code → Set Up Status Line**, then use a Claude session. | Status-line events. Refresh reads the latest local snapshot. |
+| Claude Code | Sign in with an eligible subscription or gateway, open **Settings → Providers**, click the Claude Code gear, and click the plus icon under **Status Line**, then use a Claude session. | Status-line events. Refresh reads the latest local snapshot. |
 
 You can override the detected executable for each provider. For Claude, install the app at its permanent path before adding the status line. Setup previews the command and wraps an existing user-level status line. If a project or managed policy overrides the user configuration, use **Manual Setup** and follow the active configuration. Remove the integration from Settings before relocating the app. Interactive and background Claude `/usage` refresh are unavailable pending verification of the terminal output.
 

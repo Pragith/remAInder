@@ -1,7 +1,6 @@
 import AppKit
 import ServiceManagement
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct PreferencesView: View {
     @ObservedObject var model: Monitor
@@ -24,7 +23,7 @@ struct PreferencesView: View {
                 if let message = model.notificationPermissionMessage {
                     Section {
                         Text(message).foregroundStyle(.secondary)
-                        Button("Open Notifications Settings", action: model.openNotificationSettings)
+                        IconButton(symbol: "gearshape", title: "Open Notifications settings", action: model.openNotificationSettings)
                     }
                 }
                 ForEach(model.preferences.order) { provider in
@@ -96,13 +95,14 @@ struct GeneralSettings: View {
                     }
                     HStack {
                         if let candidate {
-                            Text(changePending ? "Effective after Apply · \(Self.duration(candidate))" :
+                            Text(changePending ? "Pending interval · \(Self.duration(candidate))" :
                                  "Effective interval · \(Self.duration(candidate))")
                         } else {
                             Text("Enter a whole number from \(editor.unit.range.lowerBound) to \(editor.unit.range.upperBound).")
                         }
                         Spacer()
-                        Button("Apply", action: apply).disabled(candidate == nil || !changePending)
+                        IconButton(symbol: "checkmark", title: "Apply polling interval", action: apply)
+                            .disabled(candidate == nil || !changePending)
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -117,7 +117,7 @@ struct GeneralSettings: View {
                     set: model.setLogin))
                     .disabled(model.mock)
                 if model.loginStatus == .requiresApproval {
-                    Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }
+                    IconButton(symbol: "gearshape", title: "Open Login Items settings") { SMAppService.openSystemSettingsLoginItems() }
                 }
                 Text(loginStatusText).font(.caption).foregroundStyle(.secondary)
                 if let error = model.loginError { Text(error).font(.caption).foregroundStyle(.secondary) }
@@ -152,71 +152,161 @@ struct GeneralSettings: View {
 
 struct ProvidersSettings: View {
     @ObservedObject var model: Monitor
+    @StateObject private var interaction = ProviderTableInteraction()
+
+    private final class ProviderTableInteraction: ObservableObject {
+        @Published var details: Provider?
+    }
 
     var body: some View {
-        Form {
-            Section("Provider Order") {
-                ForEach(model.preferences.order) { provider in
-                    HStack {
-                        ProviderIcon(provider: provider)
-                        Text(provider.name)
-                        Spacer()
-                        ProviderMoveButtons(provider: provider, model: model)
+        Table(model.preferences.order) {
+            TableColumn("On") { provider in
+                Toggle("Enable \(provider.name)", isOn: Binding(
+                    get: { model.preferences[provider].enabled },
+                    set: { enabled in model.update { $0[provider].enabled = enabled } }))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+                    .controlSize(.mini)
+                    .help("Enable \(provider.name)")
+            }
+            .width(35)
+            TableColumn("Provider") { provider in
+                Label {
+                    Text(provider.name)
+                } icon: {
+                    ProviderIcon(provider: provider)
+                }
+            }
+            .width(min: 115, ideal: 124)
+            TableColumn("Status") { provider in
+                ProviderStatusCell(provider: provider, model: model)
+            }
+            .width(min: 92, ideal: 105)
+            TableColumn("Menu Bar Quota") { provider in
+                quotaPicker(provider)
+            }
+            .width(min: 125, ideal: 170)
+            TableColumn("Order") { provider in
+                HStack(spacing: 0) {
+                    IconButton(symbol: "chevron.up", title: "Move \(provider.name) up") { model.move(provider, by: -1) }
+                        .disabled(!model.canMove(provider, by: -1))
+                    IconButton(symbol: "chevron.down", title: "Move \(provider.name) down") { model.move(provider, by: 1) }
+                        .disabled(!model.canMove(provider, by: 1))
+                }
+            }
+            .width(54)
+            TableColumn("Actions") { provider in
+                HStack(spacing: 0) {
+                    IconButton(symbol: "arrow.clockwise", title: "Check \(provider.name) connection") {
+                        model.checkConnection(provider)
+                    }
+                    .disabled(!model.preferences[provider].enabled || model.refreshing.contains(provider))
+                    IconButton(symbol: "gearshape", title: "\(provider.name) settings") {
+                        interaction.details = provider
                     }
                 }
             }
-            ForEach(model.preferences.order) { provider in
-                ProviderSettingsSection(provider: provider, model: model)
-            }
+            .width(57)
         }
-        .formStyle(.grouped)
+        .sheet(item: $interaction.details) { provider in
+            ProviderDetails(provider: provider, model: model)
+        }
+    }
+
+    private func quotaPicker(_ provider: Provider) -> some View {
+        let snapshot = model.live[provider]
+        let selection = model.preferences[provider].selection
+        let current = snapshot?.window(selection: selection)
+        return Picker("Menu bar quota for \(provider.name)", selection: Binding(
+            get: { model.preferences[provider].selection ?? "" },
+            set: { key in model.update { $0[provider].selection = key.isEmpty ? nil : key } })) {
+                Text("Automatic").tag("")
+                ForEach(snapshot?.windows ?? []) { window in Text(window.title).tag(window.id) }
+                if let selection, current == nil { Text("Unavailable").tag(selection) }
+            }
+            .labelsHidden()
+            .controlSize(.small)
+            .help(current.map { selection == nil ? "Automatic · \($0.title)" : $0.title } ?? "Menu bar quota for \(provider.name)")
     }
 }
 
-struct ProviderSettingsSection: View {
+private struct ProviderStatusCell: View {
+    let provider: Provider
+    @ObservedObject var model: Monitor
+
+    private var summary: (title: String, symbol: String) {
+        if !model.preferences[provider].enabled { return ("Off", "minus.circle") }
+        if model.mock { return ("Mock", "testtube.2") }
+        if model.paths[provider] == nil { return ("Missing CLI", "exclamationmark.circle") }
+        switch model.status[provider] {
+        case "Connected", "Claude status line connected", "Claude status line":
+            return ("Connected", "checkmark.circle")
+        case "Last saved reading available":
+            return ("Cached", "clock")
+        case nil, "Ready to connect":
+            return ("Ready", "circle.dotted")
+        default:
+            if provider == .claude && model.live[provider] == nil { return ("Awaiting data", "clock") }
+            return ("See details", "info.circle")
+        }
+    }
+
+    var body: some View {
+        if model.refreshing.contains(provider) {
+            ProgressView().controlSize(.small)
+                .accessibilityLabel("Checking \(provider.name)")
+        } else {
+            Label(summary.title, systemImage: summary.symbol)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .help(model.status[provider] ?? summary.title)
+        }
+    }
+}
+
+private struct ProviderDetails: View {
+    @Environment(\.dismiss) private var dismiss
     let provider: Provider
     @ObservedObject var model: Monitor
 
     var body: some View {
-        Section {
-            Toggle("Enable \(provider.name)", isOn: Binding(
-                get: { model.preferences[provider].enabled },
-                set: { enabled in model.update { $0[provider].enabled = enabled } }))
-            VStack(alignment: .leading, spacing: 6) {
-                Text(model.paths[provider]?.path ?? (model.mock ? "Mock executable" : "Executable unavailable"))
-                    .font(.caption.monospaced()).textSelection(.enabled)
-                if let snapshot = model.live[provider] {
-                    let version = snapshot.version.map { " · \($0)" } ?? ""
-                    Text("\(snapshot.source)\(version) · \(snapshot.observed.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Text(model.status[provider] ?? "No connection check yet.")
-                    .font(.caption).foregroundStyle(.secondary)
-                HStack {
-                    Button("Choose Executable…", action: choose).disabled(model.mock)
-                    Button("Detect Automatically") { model.update { $0[provider].path = nil } }
-                        .disabled(model.preferences[provider].path == nil || model.mock)
-                    Button("Check Connection") { model.checkConnection(provider) }
-                        .disabled(!model.preferences[provider].enabled || model.refreshing.contains(provider))
-                }
-            }
-            Picker("Menu bar quota", selection: Binding(get: { model.preferences[provider].selection ?? "" },
-                set: { key in model.update { $0[provider].selection = key.isEmpty ? nil : key } })) {
-                let snapshot = model.live[provider]
-                let defaultTitle = snapshot?.window(selection: nil)?.title
-                Text(defaultTitle.map { "Automatic · \($0)" } ?? "Automatic").tag("")
-                ForEach(snapshot?.windows ?? []) { window in Text(window.title).tag(window.id) }
-                if let key = model.preferences[provider].selection, snapshot?.window(selection: key) == nil {
-                    Text("Saved selection · unavailable").tag(key)
-                }
-            }
-            if provider == .claude && !model.mock { ClaudeSetupView() }
-        } header: {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 ProviderIcon(provider: provider)
-                Text(provider.name)
+                Text(provider.name).font(.headline)
+                Spacer()
+                IconButton(symbol: "xmark", title: "Close provider settings") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
             }
+            Form {
+                Section("Executable") {
+                    HStack {
+                        Text(model.paths[provider]?.path ?? (model.mock ? "Mock executable" : "Executable unavailable"))
+                            .font(.caption.monospaced()).textSelection(.enabled)
+                        Spacer()
+                        IconButton(symbol: "folder", title: "Choose executable", action: choose)
+                            .disabled(model.mock)
+                        IconButton(symbol: "wand.and.stars", title: "Detect executable automatically") {
+                            model.update { $0[provider].path = nil }
+                        }
+                        .disabled(model.preferences[provider].path == nil || model.mock)
+                    }
+                }
+                Section("Connection") {
+                    Text(model.status[provider] ?? "No connection check yet.")
+                    if let snapshot = model.live[provider] {
+                        LabeledContent("Source", value: snapshot.version.map { "\(snapshot.source) · \($0)" } ?? snapshot.source)
+                        LabeledContent("Last observed", value: snapshot.observed.formatted(date: .abbreviated, time: .shortened))
+                    }
+                }
+                if provider == .claude && !model.mock {
+                    Section("Status Line") { ClaudeSetupView() }
+                }
+            }
+            .formStyle(.grouped)
         }
+        .padding(18)
+        .frame(width: 550, height: 395)
     }
 
     private func choose() {
@@ -227,23 +317,6 @@ struct ProviderSettingsSection: View {
         chooser.showsHiddenFiles = true
         guard chooser.runModal() == .OK, let path = chooser.url?.path else { return }
         model.update { $0[provider].path = path }
-    }
-}
-
-private struct ProviderMoveButtons: View {
-    let provider: Provider
-    @ObservedObject var model: Monitor
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Button { model.move(provider, by: -1) } label: { Image(systemName: "arrow.up") }
-                .accessibilityLabel("Move \(provider.name) up")
-                .disabled(!model.canMove(provider, by: -1))
-            Button { model.move(provider, by: 1) } label: { Image(systemName: "arrow.down") }
-                .accessibilityLabel("Move \(provider.name) down")
-                .disabled(!model.canMove(provider, by: 1))
-        }
-        .buttonStyle(.borderless)
     }
 }
 
@@ -263,14 +336,20 @@ struct ClaudeSetupView: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
                 if editor.installed {
-                    Button("Remove Status Line…") { editor.confirmRemoval = true }
+                    Text("Installed")
+                    Spacer()
+                    IconButton(symbol: "minus.circle", title: "Remove Claude status line") { editor.confirmRemoval = true }
                 } else {
-                    Button("Set Up Status Line…") {
+                    Text("Setup required")
+                    Spacer()
+                    IconButton(symbol: "plus.circle", title: "Set up Claude status line") {
                         do { editor.proposed = try setup.preview(); editor.message = nil }
                         catch { editor.message = error.localizedDescription; editor.showManual = true }
                     }
                 }
-                Button(editor.showManual ? "Hide Manual Setup" : "Manual Setup") { editor.showManual.toggle() }
+                IconButton(symbol: "questionmark.circle", title: editor.showManual ? "Hide manual setup" : "Show manual setup") {
+                    editor.showManual.toggle()
+                }
             }
             if let message = editor.message { Text(message).font(.caption).foregroundStyle(.secondary) }
             if editor.showManual {

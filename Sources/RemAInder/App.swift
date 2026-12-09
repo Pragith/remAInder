@@ -68,7 +68,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate, N
         popover.close()
         model.syncSystemPermissions()
         if settings == nil {
-            settings = makeWindow("RemAInder Settings", content: PreferencesView(model: model), size: NSSize(width: 620, height: 510))
+            settings = makeWindow("RemAInder Settings", content: PreferencesView(model: model), size: NSSize(width: 720, height: 510))
         }
         activate(settings)
     }
@@ -163,6 +163,24 @@ struct ProviderIcon: View {
     }
 }
 
+struct IconButton: View {
+    let symbol: String
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 26, height: 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(title)
+        .help(title)
+    }
+}
+
 struct QuotaPopover: View {
     @ObservedObject var model: Monitor
     let openSettings: () -> Void
@@ -172,14 +190,10 @@ struct QuotaPopover: View {
             HStack {
                 Text("RemAInder").font(.headline)
                 Spacer()
-                Button(action: openSettings) { Image(systemName: "gearshape") }
-                    .accessibilityLabel("Settings")
-                    .help("Settings")
-                    .buttonStyle(.borderless)
-                Button("Refresh All", systemImage: "arrow.clockwise", action: model.refreshAll)
+                IconButton(symbol: "arrow.clockwise", title: "Refresh all providers", action: model.refreshAll)
                     .disabled(model.enabled.isEmpty || model.refreshing == Set(model.enabled))
-                Button("Quit") { NSApp.terminate(nil) }
-                    .buttonStyle(.borderless)
+                IconButton(symbol: "gearshape", title: "Settings", action: openSettings)
+                IconButton(symbol: "xmark", title: "Quit RemAInder") { NSApp.terminate(nil) }
             }
             if model.mock {
                 Text("Mock data").font(.caption).foregroundStyle(.secondary)
@@ -217,10 +231,8 @@ struct ProviderCard: View {
                 if model.refreshing.contains(provider) {
                     ProgressView().controlSize(.small).accessibilityLabel("Refreshing \(provider.name)")
                 }
-                Button("Refresh") { model.refresh(provider) }
-                    .controlSize(.small)
+                IconButton(symbol: "arrow.clockwise", title: "Refresh \(provider.name)") { model.refresh(provider) }
                     .disabled(model.refreshing.contains(provider))
-                    .accessibilityLabel("Refresh \(provider.name)")
             }
             if let snapshot, !snapshot.windows.isEmpty {
                 ForEach(snapshot.windows) { window in
