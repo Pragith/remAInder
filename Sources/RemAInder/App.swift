@@ -175,14 +175,23 @@ struct QuotaPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(model.mock ? "RemAInder · Mock Data" : "RemAInder").font(.headline)
+                Text("RemAInder").font(.headline)
                 Spacer()
                 if model.enabled.count > 1 {
                     Button(interaction.reordering ? "Done" : "Reorder") { interaction.reordering.toggle() }
                         .accessibilityLabel(interaction.reordering ? "Finish reordering providers" : "Reorder providers")
                 }
+                Button(action: openSettings) { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Settings")
+                    .help("Settings")
+                    .buttonStyle(.borderless)
                 Button("Refresh All", systemImage: "arrow.clockwise", action: model.refreshAll)
                     .disabled(model.enabled.isEmpty || model.refreshing == Set(model.enabled))
+                Button("Quit") { NSApp.terminate(nil) }
+                    .buttonStyle(.borderless)
+            }
+            if model.mock {
+                Text("Mock data").font(.caption).foregroundStyle(.secondary)
             }
             if model.enabled.isEmpty {
                 Text("Enable a provider in Settings to view its quota.").foregroundStyle(.secondary)
@@ -197,16 +206,6 @@ struct QuotaPopover: View {
                 .frame(maxHeight: 425)
             }
             if let error = model.storageError { Text(error).font(.caption).foregroundStyle(.secondary) }
-            Divider()
-            HStack {
-                Button(action: openSettings) { Image(systemName: "gearshape") }
-                    .accessibilityLabel("Settings")
-                    .help("Settings")
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
-            }
-            .buttonStyle(.borderless)
-            .font(.callout)
         }
         .padding(13)
         .frame(width: 394)
