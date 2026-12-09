@@ -28,6 +28,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate, N
     private let popover = NSPopover()
     private var settings: NSWindow?
     private var menuObservation: AnyCancellable?
+    private var outsideClickMonitors: [Any] = []
     private var lastMenu: [MenuReading] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -48,7 +49,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate, N
         if CommandLine.arguments.contains("--show-popover") { togglePopover() }
     }
 
-    func applicationWillTerminate(_ notification: Notification) { model.stop() }
+    func applicationWillTerminate(_ notification: Notification) {
+        removeOutsideClickMonitors()
+        model.stop()
+    }
 
     func applicationDidBecomeActive(_ notification: Notification) { model.syncSystemPermissions() }
 
@@ -62,13 +66,43 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate, N
         if popover.isShown { popover.close(); return }
         model.popoverOpened()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        if popover.isShown { monitorOutsideClicks() }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        removeOutsideClickMonitors()
+    }
+
+    private func monitorOutsideClicks() {
+        guard outsideClickMonitors.isEmpty else { return }
+        let mouseDown: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: mouseDown, handler: { [weak self] _ in
+            self?.popover.close()
+        }) {
+            outsideClickMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mouseDown, handler: { [weak self] event in
+            if let self, let window = event.window,
+               window !== popover.contentViewController?.view.window,
+               window !== item?.button?.window {
+                popover.close()
+            }
+            return event
+        }) {
+            outsideClickMonitors.append(local)
+        }
+    }
+
+    private func removeOutsideClickMonitors() {
+        outsideClickMonitors.forEach(NSEvent.removeMonitor)
+        outsideClickMonitors.removeAll()
     }
 
     private func showSettings() {
         popover.close()
         model.syncSystemPermissions()
         if settings == nil {
-            settings = makeWindow("RemAInder Settings", content: PreferencesView(model: model), size: NSSize(width: 720, height: 510))
+            settings = makeWindow("remAInder Settings", content: PreferencesView(model: model), size: NSSize(width: 720, height: 510))
         }
         activate(settings)
     }
@@ -132,8 +166,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSPopoverDelegate, N
         }
         button.attributedTitle = title
         let label = results.map(\.accessibility).joined(separator: "; ")
-        button.setAccessibilityLabel(label.isEmpty ? "RemAInder, all providers disabled" : "RemAInder, " + label)
-        button.toolTip = label.isEmpty ? "RemAInder" : label
+        button.setAccessibilityLabel(label.isEmpty ? "remAInder, all providers disabled" : "remAInder, " + label)
+        button.toolTip = label.isEmpty ? "remAInder" : label
     }
 
     private func appendSymbol(_ symbol: String, asset: String?, to title: NSMutableAttributedString, small: Bool) {
@@ -188,12 +222,12 @@ struct QuotaPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("RemAInder").font(.headline)
+                Text("remAInder").font(.headline)
                 Spacer()
                 IconButton(symbol: "arrow.clockwise", title: "Refresh all providers", action: model.refreshAll)
                     .disabled(model.enabled.isEmpty || model.refreshing == Set(model.enabled))
                 IconButton(symbol: "gearshape", title: "Settings", action: openSettings)
-                IconButton(symbol: "xmark", title: "Quit RemAInder") { NSApp.terminate(nil) }
+                IconButton(symbol: "xmark", title: "Quit remAInder") { NSApp.terminate(nil) }
             }
             if model.mock {
                 Text("Mock data").font(.caption).foregroundStyle(.secondary)
@@ -298,7 +332,7 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64).accessibilityHidden(true)
-            Text("RemAInder").font(.title2.weight(.semibold))
+            Text("remAInder").font(.title2.weight(.semibold))
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
             Text("Version \(version) (\(build))").font(.callout).foregroundStyle(.secondary)

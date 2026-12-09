@@ -364,7 +364,7 @@ struct ClaudeSetupView: View {
             if let proposed = editor.proposed {
                 VStack(alignment: .leading, spacing: 13) {
                     Text("Install Claude Status Line").font(.headline)
-                    Text("RemAInder will update \(setup.settingsURL.path). Review the command before installing.")
+                    Text("remAInder will update \(setup.settingsURL.path). Review the command before installing.")
                     ScrollView { Text(proposed).font(.caption.monospaced()).textSelection(.enabled) }.frame(maxHeight: 130)
                     HStack {
                         Spacer()
@@ -379,7 +379,7 @@ struct ClaudeSetupView: View {
                 .padding(22).frame(width: 500)
             }
         }
-        .confirmationDialog("Remove RemAInder from Claude’s status line?", isPresented: $editor.confirmRemoval) {
+        .confirmationDialog("Remove remAInder from Claude’s status line?", isPresented: $editor.confirmRemoval) {
             Button("Remove") { perform { try setup.uninstall() } }
         }
     }

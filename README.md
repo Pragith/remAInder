@@ -1,44 +1,47 @@
-# RemAInder
+# remAInder
 
-Native macOS 14+ menu bar utility by Vriksh Apps. Displays subscription quota from existing Antigravity CLI, Codex CLI, and Claude Code sign-ins. Open the menu bar item to inspect quota windows, reset countdowns in days, hours, and minutes, and provider diagnostics. Use the arrows in the **Order** column under **Settings → Providers** to arrange providers in the dropdown and menu bar. The gear opens Settings, including the About tab.
+See how much of your AI coding quota is left, right from the macOS menu bar.
 
-## Build and run
+[Download](https://github.com/Pragith/remAInder/releases/latest) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/Pragith/remAInder/issues/new)
 
-Open the checked-in Xcode project and select the shared **RemAInder** scheme, or run:
+## Install
 
-```sh
-xcodebuild -project RemAInder.xcodeproj -scheme RemAInder -configuration Debug -derivedDataPath build -destination 'platform=macOS' build
-open build/Build/Products/Debug/RemAInder.app
-xcodebuild -project RemAInder.xcodeproj -scheme RemAInder -configuration Debug -derivedDataPath build -destination 'platform=macOS' test
-```
+1. Download the `.dmg` from [Releases](https://github.com/Pragith/remAInder/releases).
+2. Open it and drag **remAInder** to **Applications**.
+3. Launch the installed copy from Applications and eject the disk image.
 
-Regenerate the project with XcodeGen using `xcodegen generate` after changing the target files in `project.yml`. To open a simulated popover without accessing any CLI account, quit an existing instance and use:
+Requires macOS 14 or later. The same disk image works on Apple silicon and Intel Macs. Keep the app in Applications so macOS can launch it from a stable location and Claude’s status-line command can keep finding it.
 
-```sh
-open build/Build/Products/Debug/RemAInder.app --args --mock --show-popover
-```
+## Features
 
-## Provider setup
+- Show remaining or consumed quota, with reset countdowns and time of the last reading.
+- Pick a quota window for each provider and reorder providers in **Settings → Providers**.
+- Set an automatic refresh interval, enable low-quota alerts, or launch at login.
+- Review cached readings and provider diagnostics from the menu bar.
 
-| Provider | Setup | Quota source |
-| --- | --- | --- |
-| Antigravity CLI | Install `agy` 1.5.22+ and sign in with a Google account. | `agy usage --json` |
-| Codex CLI | Install `codex` and sign in to ChatGPT. | Read-only Codex App Server over stdio |
-| Claude Code | Sign in with an eligible subscription or gateway, open **Settings → Providers**, click the Claude Code gear, and click the plus icon under **Status Line**, then use a Claude session. | Status-line events. Refresh reads the latest local snapshot. |
+## Supported tools
 
-You can override the detected executable for each provider. For Claude, install the app at its permanent path before adding the status line. Setup previews the command and wraps an existing user-level status line. If a project or managed policy overrides the user configuration, use **Manual Setup** and follow the active configuration. Remove the integration from Settings before relocating the app. Interactive and background Claude `/usage` refresh are unavailable pending verification of the terminal output.
+| Tool | Setup |
+| --- | --- |
+| Antigravity CLI | Install `agy` 1.5.22 or later and sign in with a Google account. |
+| Codex CLI | Install `codex` and sign in to ChatGPT. |
+| Claude Code | Sign in with an eligible subscription or gateway. In **Settings → Providers**, click the Claude Code gear and set up **Status Line**. Use a Claude session to get a reading. |
 
-Launch at Login opens macOS Login Items when approval is needed. Enabling a low-quota alert requests native notification access and opens Notifications settings if access was previously denied. Settings are local. Versioned quota readings live under `~/Library/Application Support/RemAInder`. The Claude helper writes only supported quota fields and the observation time. The debug mock uses separate preferences and leaves provider sign-ins and quota files alone. The Vriksh link carries campaign parameters and the app contains no analytics SDK.
+You can override an executable from its provider settings. For Claude Code, install remAInder at its permanent path before setting up the status line. If you move the app, remove and reinstall its status-line hook.
 
-## Artwork
+## Build from source
 
-The app icon is original RemAInder artwork. Provider slots fall back to Apple's SF Symbols. Place approved provider artwork in named image sets `Provider-antigravity`, `Provider-codex`, and `Provider-claude` in the asset catalog if permission is obtained. Provide appropriate appearance variants and record the source and terms here.
-
-## Distribution
-
-The Debug app is locally runnable with ad-hoc signing. The release packaging script builds a Universal 2 app. For public direct distribution, pass a Developer ID Application identity and a configured `notarytool` keychain profile. The script signs, notarizes, staples, and verifies the result before creating the final ZIP.
+Open `RemAInder.xcodeproj` in Xcode and run the **RemAInder** scheme, or use:
 
 ```sh
+xcodebuild -project RemAInder.xcodeproj -scheme RemAInder -destination 'platform=macOS' test
 ./Scripts/package-macos.sh
-DEVELOPER_ID_APPLICATION='Developer ID Application: …' NOTARY_PROFILE='…' ./Scripts/package-macos.sh
 ```
+
+The packaging script writes a Universal 2 DMG and a SHA-256 checksum to `dist/`. Set `DEVELOPER_ID_APPLICATION` and `NOTARY_PROFILE` to sign and notarize a distribution build. Without those credentials, it produces an ad-hoc signed build for local installation.
+
+Use `--mock --show-popover` as launch arguments to try the interface with sample quota readings. Regenerate the Xcode project with `xcodegen generate` after changing `project.yml`.
+
+## Privacy
+
+Quota readings and preferences stay on your Mac. remAInder uses your existing CLI sign-ins, stores no CLI credentials, and contains no analytics SDK. The About link includes campaign parameters for the developer website.

@@ -23,6 +23,9 @@ targets:
       - Sources/RemAInder/Artwork.xcassets
     settings:
       base:
+        PRODUCT_NAME: remAInder
+        PRODUCT_MODULE_NAME: RemAInder
+        INFOPLIST_KEY_CFBundleDisplayName: remAInder
         PRODUCT_BUNDLE_IDENTIFIER: ca.vriksh.remainder
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
@@ -44,6 +47,7 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: ca.vriksh.remainder.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/remAInder.app/Contents/MacOS/remAInder"
 schemes:
   RemAInder:
     build:

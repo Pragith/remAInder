@@ -242,6 +242,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = remAInder;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -249,6 +250,8 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.vriksh.remainder;
+				PRODUCT_MODULE_NAME = RemAInder;
+				PRODUCT_NAME = remAInder;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -262,6 +265,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = remAInder;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -269,6 +273,8 @@
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.vriksh.remainder;
+				PRODUCT_MODULE_NAME = RemAInder;
+				PRODUCT_NAME = remAInder;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -286,7 +292,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.vriksh.remainder.tests;
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RemAInder.app/Contents/MacOS/RemAInder";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/remAInder.app/Contents/MacOS/remAInder";
 			};
 			name = Debug;
 		};
@@ -361,7 +367,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.vriksh.remainder.tests;
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RemAInder.app/Contents/MacOS/RemAInder";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/remAInder.app/Contents/MacOS/remAInder";
 			};
 			name = Release;
 		};

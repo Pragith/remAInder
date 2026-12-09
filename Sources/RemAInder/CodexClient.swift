@@ -28,7 +28,7 @@ final class CodexClient {
         }
         if !initialized {
             let response = try await request("initialize", params: [
-                "clientInfo": ["name": "remainder", "title": "RemAInder", "version": "1.0.0"]
+                "clientInfo": ["name": "remainder", "title": "remAInder", "version": "1.0.0"]
             ])
             reportedVersion = (response["userAgent"] as? String)?.split(separator: " ").first.map(String.init)
             try send(["method": "initialized"])

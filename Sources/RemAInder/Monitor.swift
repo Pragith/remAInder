@@ -236,10 +236,10 @@ final class Monitor: ObservableObject {
     private func updateNotificationPermission(_ settings: UNNotificationSettings) {
         switch settings.authorizationStatus {
         case .denied:
-            notificationPermissionMessage = "Allow RemAInder notifications in System Settings."
+            notificationPermissionMessage = "Allow remAInder notifications in System Settings."
         case .authorized, .provisional, .ephemeral:
             notificationPermissionMessage = settings.alertSetting == .disabled
-                ? "Enable RemAInder alerts in System Settings." : nil
+                ? "Enable remAInder alerts in System Settings." : nil
         default:
             notificationPermissionMessage = nil
         }
